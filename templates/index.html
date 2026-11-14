@@ -1,0 +1,67 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">WORKSPACE</p>
+        <h2>Repair Inquiry Queue</h2>
+        <p class="subtitle">Review and manage incoming bike repair inquiries.</p>
+    </div>
+    <a href="{{ url_for('new_inquiry') }}" class="primary-button">+ New Inquiry</a>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <p>Total Inquiries</p>
+        <h3>{{ inquiries|length }}</h3>
+    </div>
+    <div class="stat-card">
+        <p>Pending Review</p>
+        <h3>{{ inquiries|selectattr('status', 'equalto', 'Pending review')|list|length }}</h3>
+    </div>
+    <div class="stat-card">
+        <p>Accepted</p>
+        <h3>{{ inquiries|selectattr('status', 'equalto', 'Accepted')|list|length }}</h3>
+    </div>
+    <div class="stat-card">
+        <p>Completed</p>
+        <h3>{{ inquiries|selectattr('status', 'equalto', 'Completed')|list|length }}</h3>
+    </div>
+</section>
+
+<section class="queue-section">
+    <div class="section-heading">
+        <div>
+            <h3>All Inquiries</h3>
+            <p>Newest inquiries appear first.</p>
+        </div>
+    </div>
+
+    {% if inquiries %}
+        <div class="inquiry-list">
+            {% for inquiry in inquiries %}
+                <a class="inquiry-card" href="{{ url_for('inquiry_detail', inquiry_id=inquiry['id']) }}">
+                    <div class="inquiry-main">
+                        <div class="inquiry-title">
+                            <strong>{{ inquiry['inquiry_ref'] }}</strong>
+                            <span class="status {{ inquiry['status']|lower|replace(' ', '-') }}">
+                                {{ inquiry['status'] }}
+                            </span>
+                        </div>
+                        <p>{{ inquiry['bike_type']|title }} bike · {{ inquiry['rider_label'] }}</p>
+                        <p class="description">{{ inquiry['problem_description'] }}</p>
+                    </div>
+                    <span class="view-link">View Details →</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No repair inquiries yet</h3>
+            <p>Create your first inquiry to start organizing the repair queue.</p>
+            <a href="{{ url_for('new_inquiry') }}" class="primary-button">Create First Inquiry</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

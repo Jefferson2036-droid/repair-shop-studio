@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">INTAKE</p>
+        <h2>New Repair Inquiry</h2>
+        <p class="subtitle">Enter the rider's information and describe the repair needed.</p>
+    </div>
+    <a href="{{ url_for('home') }}" class="back-link">← Back to Queue</a>
+</section>
+
+<section class="form-card">
+    <form method="POST" action="{{ url_for('new_inquiry') }}">
+        <div class="form-group">
+            <label for="rider_label">Rider Label</label>
+            <input
+                type="text"
+                id="rider_label"
+                name="rider_label"
+                maxlength="60"
+                placeholder="Example: Rider 001"
+                required
+                value="{{ request.form.get('rider_label', '') }}"
+            >
+            <small>Use a fictional label. Do not enter real contact information.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="bike_type">Bike Type</label>
+            <select id="bike_type" name="bike_type" required>
+                <option value="">Select bike type</option>
+                <option value="city" {% if request.form.get('bike_type') == 'city' %}selected{% endif %}>City</option>
+                <option value="road" {% if request.form.get('bike_type') == 'road' %}selected{% endif %}>Road</option>
+                <option value="other" {% if request.form.get('bike_type') == 'other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="problem_description">Problem Description</label>
+            <textarea
+                id="problem_description"
+                name="problem_description"
+                rows="5"
+                maxlength="240"
+                placeholder="Describe the issue with the bike..."
+                required
+            >{{ request.form.get('problem_description', '') }}</textarea>
+            <small>Required. Maximum 240 characters.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="preferred_day">Preferred Day (Optional)</label>
+            <input
+                type="text"
+                id="preferred_day"
+                name="preferred_day"
+                maxlength="40"
+                placeholder="Example: Friday"
+                value="{{ request.form.get('preferred_day', '') }}"
+            >
+            <small>This is only a preference, not a confirmed appointment.</small>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('home') }}" class="secondary-button">Cancel</a>
+            <button type="submit" class="primary-button">Save Inquiry</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
