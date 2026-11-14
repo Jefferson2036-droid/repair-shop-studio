@@ -4,3 +4,4 @@ __pycache__/
 *.py[cod]
 instance/*.db
 .DS_Store
+is218-fde-customer-kit.zip
