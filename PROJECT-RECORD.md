@@ -142,10 +142,12 @@ If I repeated the project, I would continue separating business rules from datab
 
 This is a two-person group project. Each team member has assigned responsibilities, and the other member is expected to review that work.
 
-| Team member | Responsibilities | Review responsibility | Status |
+| Team member | Built | Reviews | Status |
 |---|---|---|---|
-| Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Review Jefferson's pull requests and test his changes | Main application work implemented; review of Jefferson's work pending |
-| Jefferson Rodas | Needs Follow-up flag and related tests, GitHub Actions workflow for pytest, and new-user setup instructions | Test Sarosh's application, run the test suite, and trace a request through its status changes | In progress |
+| Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Jefferson's pull requests: runs the tests and the setup steps, traces a request on the new screens | Main application work implemented; review of Jefferson's work pending |
+| Jefferson Rodas | Review 1 team plan; employee dashboard with staff sign-in; GitHub Actions workflow for pytest; new-user setup instructions; written decision on the Needs Follow-up change request | Sarosh's application: runs the test suite, traces a request through Pending review → Accepted → Completed, tries a rejected change, restarts the app | In progress |
+
+See **Review 1 — Plan** for how each part is checked.
 
 **AI assistance:**
 
@@ -247,6 +249,69 @@ The planned outside review process is:
 7. Record the actual results and link the evidence here.
 
 No peer feedback, issue, or improvement is claimed until it happens.
+
+## Review 1 — Plan
+
+**Team:** Sarosh Aboobakker and Jefferson Rodas.
+**Simulated customer:** Maya Chen, owner of Bench & Bolt (fictional, from `customer-kit/scenarios/repair-shop.md`). Anything Maya "said" is simulated and labeled that way.
+
+### Customer and option
+
+- **Simulated customer need:** one place for the shop coordinator to enter, review and track repair inquiries instead of paper notes.
+- **Options compared:** A — staff intake (the coordinator enters requests and runs the queue) vs. B — rider intake (riders use a public form, staff review it).
+- **Our choice:** Option A. It covers the whole workflow with one role and avoids protecting staff actions from the public, which Option B would need. Simulated customer agreed.
+
+### User stories (4)
+
+See Section 4 and `SPEC.md` for the full checks.
+
+1. **Intake:** create a valid inquiry with an ID, saved as Pending review; invalid input saves nothing.
+2. **Queue:** find the saved inquiry in the coordinator's queue, also after a restart.
+3. **Decision:** Pending review → Accepted or Declined; Accepted → Completed. Every other change is rejected and nothing is saved.
+4. **Handoff:** queue and detail show the same saved status, with a clear next step and no booking or payment promise.
+
+### Data and statuses
+
+- **Saved per inquiry:** ID, inquiry reference, fictional rider label, bike type (city / road / other), problem (1–240 characters), optional preferred day (up to 40), status, created time.
+- **Statuses:** Pending review → Accepted / Declined; Accepted → Completed. Declined and Completed are final.
+
+### How one story becomes a feature and a check
+
+| Story | Feature | Check |
+|---|---|---|
+| 3. Decision | `ALLOWED_TRANSITIONS` in `services.py`, and the Accept / Decline / Complete buttons on the detail page | `test_cannot_complete_pending_inquiry`, `test_website_rejects_invalid_status_change` |
+| 2. Queue (restart) | `InquiryRepository` saves to SQLite | `test_inquiry_survives_database_reconnection` |
+
+### Who owns what
+
+| Part | Owner | Reviewer | How the reviewer checks it |
+|---|---|---|---|
+| Intake, queue, status rules, database | Sarosh | Jefferson | Runs the 14 tests; traces one city-bike inquiry from creation to Completed, tries Pending review → Completed, restarts the app |
+| Employee dashboard layout | Jefferson | Sarosh | Reviews the pull request; runs the tests; does the same trace on the new screens |
+| GitHub test run, setup and handoff steps | Jefferson | Sarosh | Follows the setup steps on his own laptop from a fresh clone |
+| Change request decision | Jefferson | Sarosh | Reads the decision and reason before it goes in the record |
+
+Design: Jefferson (dashboard) and Sarosh (first screens). Coding: split as above. Testing: each owner writes tests for their part; the reviewer runs them.
+
+### Checks we plan to run
+
+- **Keyboard:** reach every link, button and form field with Tab, and use them with Enter or Space.
+- **Phone:** use the queue, the form and the detail page at 375 px wide with no sideways scrolling.
+- **Privacy:** fictional rider labels only; no names, phone numbers or emails (the form already says so).
+- **Measure:** how long a first-time person takes to enter an inquiry and find it in the queue, timed during the classmate review.
+- **Tool:** pytest, plus the GitHub test run on every push.
+
+### Classmate review of the plan
+
+**Not done yet.** A classmate outside our team will open this plan or try one story, and file a GitHub issue on what's confusing. We will answer it there (act, investigate, defer or decline), link any change, and ask them to retry before closing it.
+
+### What changed, what we checked, what's next
+
+- **Changed:** project is now a team of two, with an owner and a different reviewer for each part.
+- **Checked:** the 14 existing tests pass (`python -m pytest -v`, Dec 9).
+- **Next:** Jefferson's review of the existing code, the employee dashboard, and the classmate review.
+
+AI was used to review this plan against the customer kit and to draft this section. We chose the scope and the split ourselves.
 
 ## Review 2 — First Working Slice
 
