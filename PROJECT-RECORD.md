@@ -145,7 +145,7 @@ This is a two-person group project. Each team member has assigned responsibiliti
 | Team member | Built | Reviews | Status |
 |---|---|---|---|
 | Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Jefferson's pull requests: runs the tests and the setup steps, traces a request on the new screens | Main application work implemented; review of Jefferson's work pending |
-| Jefferson Rodas | Review 1 team plan; employee dashboard with staff sign-in; GitHub Actions workflow for pytest; new-user setup instructions; written decision on the Needs Follow-up change request | Sarosh's application: runs the test suite, traces a request through Pending review → Accepted → Completed, tries a rejected change, restarts the app | In progress |
+| Jefferson Rodas | Review 1 team plan; service desk dashboard with staff sign-in, three staff profiles and activity log (PR #2, built; waiting for Sarosh's review); GitHub Actions workflow for pytest; new-user setup instructions; written decision on the Needs Follow-up change request | Sarosh's application: runs the test suite, traces a request through Pending review → Accepted → Completed, tries a rejected change, restarts the app | In progress |
 
 See **Review 1 — Plan** for how each part is checked.
 
@@ -219,6 +219,12 @@ The following features are outside the agreed scope:
 * Editing submitted inquiry details
 
 The application is not intended for public deployment.
+
+**Team decision (Dec 9): staff sign-in.** The simulated customer did not ask for this, so it is a team decision, not a customer agreement. We added a staff sign-in so the dashboard behaves like a real employee tool and staff actions are not open to anyone who opens the page. Scope stays small: three fictional staff profiles (Avery Brooks, shop coordinator; Jordan Lee, front desk; Sam Patel, mechanic) created from the terminal with `seed_staff.py`, no sign-up page, demo passwords listed in the README so classmates and the instructor can sign in (stored only as hashes in the database), every page behind sign-in, and a check on every form (CSRF token). For the classmate review, the reviewer signs in as one of these profiles.
+
+**Dashboard design (Dec 9).** Jefferson mocked up three directions (split "service desk", status columns, and a shop-floor overview) and chose the service desk: the queue on the left and the selected inquiry on the right, so a coordinator can review and decide without leaving the page. It adds search, status filters, a progress bar per inquiry, and an activity log that saves who created an inquiry and who changed its status (new `inquiry_events` table). Status rules and validation are unchanged; a rejected status change adds no activity.
+
+Known limit: the demo passwords are public, which is fine for fictional class data but not for a real shop. Not included: a sign-up or password-reset screen, different permissions per role, and limiting repeated wrong passwords.
 
 ## 11. Customer Change Request: Needs Follow-up
 
