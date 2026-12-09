@@ -1,6 +1,7 @@
 """Tests for the staff sign-in and the employee dashboard (Jefferson)."""
 
 from app import create_app
+import seed_staff
 
 
 def make_app(tmp_path):
@@ -17,8 +18,8 @@ def get_csrf(client, path):
 
 
 def create_account(app):
-    app.extensions["staff_service"].create_first_staff(
-        "coordinator", "bench-and-bolt-1", "bench-and-bolt-1"
+    app.extensions["staff_service"].create_staff(
+        "coordinator", "Test Coordinator", "Shop coordinator", "bench-and-bolt-1"
     )
 
 
@@ -31,66 +32,84 @@ def sign_in(client, password="bench-and-bolt-1"):
     })
 
 
-def test_first_visit_goes_to_setup(tmp_path):
+def test_first_visit_goes_to_login(tmp_path):
     client = make_app(tmp_path).test_client()
 
     response = client.get("/")
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/login")
 
-    response = client.get("/login")
-    assert response.headers["Location"].endswith("/setup")
+
+def test_there_is_no_sign_up_page(tmp_path):
+    client = make_app(tmp_path).test_client()
+    assert client.get("/setup").status_code == 404
+    assert client.get("/register").status_code == 404
+    assert client.get("/signup").status_code == 404
 
 
-def test_setup_creates_account_and_signs_in(tmp_path):
-    app = make_app(tmp_path)
-    client = app.test_client()
-    token = get_csrf(client, "/setup")
-
-    response = client.post("/setup", data={
-        "username": "Coordinator",
-        "password": "bench-and-bolt-1",
-        "confirm_password": "bench-and-bolt-1",
-        "csrf_token": token
-    })
-
-    assert response.status_code == 302
-    assert app.extensions["staff_repository"].count_staff() == 1
-    assert client.get("/").status_code == 200
+def test_login_page_explains_how_to_create_profiles(tmp_path):
+    client = make_app(tmp_path).test_client()
+    assert b"seed_staff.py" in client.get("/login").data
 
 
-def test_setup_is_closed_after_first_account(tmp_path):
-    app = make_app(tmp_path)
-    create_account(app)
-    client = app.test_client()
+def test_seed_creates_three_profiles_that_can_sign_in(tmp_path):
+    database_path = str(tmp_path / "test.db")
+    printed = seed_staff.main(database_path)
 
-    response = client.get("/setup")
-    assert response.headers["Location"].endswith("/login")
+    assert len(printed) == 3
+    app = create_app(database_path)
+    assert app.extensions["staff_repository"].count_staff() == 3
 
-    token = get_csrf(client, "/login")
-    client.post("/setup", data={
-        "username": "intruder",
-        "password": "another-pass-1",
-        "confirm_password": "another-pass-1",
-        "csrf_token": token
-    })
-
-    assert app.extensions["staff_repository"].count_staff() == 1
-    assert app.extensions["staff_repository"].get_by_username("intruder") is None
+    for profile, password, note in printed:
+        assert note == "created"
+        staff_id = app.extensions["staff_service"].authenticate(profile["username"], password)
+        assert staff_id is not None
 
 
-def test_setup_rejects_short_or_mismatched_password(tmp_path):
+def test_seed_twice_does_not_duplicate_or_change_passwords(tmp_path):
+    database_path = str(tmp_path / "test.db")
+    first = seed_staff.main(database_path)
+    second = seed_staff.main(database_path)
+
+    app = create_app(database_path)
+    assert app.extensions["staff_repository"].count_staff() == 3
+    assert all(password is None for _, password, _ in second)
+
+    profile, password, _ = first[0]
+    assert app.extensions["staff_service"].authenticate(profile["username"], password) is not None
+
+
+def test_reset_passwords_replaces_old_password(tmp_path):
+    database_path = str(tmp_path / "test.db")
+    first = seed_staff.main(database_path)
+    reset = seed_staff.main(database_path, reset=True)
+
+    service = create_app(database_path).extensions["staff_service"]
+    profile, old_password, _ = first[0]
+    _, new_password, _ = reset[0]
+
+    assert service.authenticate(profile["username"], old_password) is None
+    assert service.authenticate(profile["username"], new_password) is not None
+
+
+def test_short_password_or_duplicate_username_is_rejected(tmp_path):
     app = make_app(tmp_path)
     service = app.extensions["staff_service"]
 
-    for password, confirm in [("short", "short"), ("long-enough-1", "different-1")]:
-        try:
-            service.create_first_staff("coordinator", password, confirm)
-            assert False, "should have been rejected"
-        except ValueError:
-            pass
+    try:
+        service.create_staff("coordinator", "Test", "Shop coordinator", "short")
+        assert False, "short password should be rejected"
+    except ValueError:
+        pass
 
-    assert app.extensions["staff_repository"].count_staff() == 0
+    create_account(app)
+    try:
+        service.create_staff("coordinator", "Copy", "Shop coordinator", "long-enough-1")
+        assert False, "duplicate username should be rejected"
+    except ValueError:
+        pass
+
+    assert app.extensions["staff_repository"].count_staff() == 1
 
 
 def test_password_is_not_stored_in_plain_text(tmp_path):
@@ -125,7 +144,7 @@ def test_correct_password_opens_dashboard(tmp_path):
     page = client.get("/")
     assert page.status_code == 200
     assert b"Repair inquiry queue" in page.data
-    assert b"coordinator" in page.data
+    assert b"Test Coordinator" in page.data
 
 
 def test_every_staff_page_requires_sign_in(tmp_path):

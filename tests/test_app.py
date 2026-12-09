@@ -7,8 +7,8 @@ def signed_in_client(app):
 
     Also stores a CSRF token in the session so form posts are accepted.
     """
-    app.extensions["staff_service"].create_first_staff(
-        "coordinator", "bench-and-bolt-1", "bench-and-bolt-1"
+    app.extensions["staff_service"].create_staff(
+        "coordinator", "Test Coordinator", "Shop coordinator", "bench-and-bolt-1"
     )
     staff = app.extensions["staff_repository"].get_by_username("coordinator")
 

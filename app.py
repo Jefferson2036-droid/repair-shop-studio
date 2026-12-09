@@ -102,13 +102,10 @@ def create_app(database_path=None):
             "today": f"{date.today():%A, %B} {date.today().day}"
         }
 
-    # --- Sign in, first-run setup, sign out ------------------------------
+    # --- Sign in and sign out (no public sign-up) ------------------------------
 
     @app.route("/login", methods=["GET", "POST"])
     def login():
-        if staff_service.setup_needed():
-            return redirect(url_for("setup"))
-
         if g.staff is not None:
             return redirect(url_for("home"))
 
@@ -125,29 +122,7 @@ def create_app(database_path=None):
                 session["staff_id"] = staff_id
                 return redirect(url_for("home"))
 
-        return render_template("login.html")
-
-    @app.route("/setup", methods=["GET", "POST"])
-    def setup():
-        if not staff_service.setup_needed():
-            return redirect(url_for("login"))
-
-        if request.method == "POST":
-            try:
-                staff_id = staff_service.create_first_staff(
-                    request.form.get("username", ""),
-                    request.form.get("password", ""),
-                    request.form.get("confirm_password", "")
-                )
-                session.clear()
-                session["staff_id"] = staff_id
-                flash("Staff account created. You are signed in.", "success")
-                return redirect(url_for("home"))
-
-            except ValueError as error:
-                flash(str(error), "error")
-
-        return render_template("setup.html")
+        return render_template("login.html", has_staff=staff_service.has_staff())
 
     @app.route("/logout", methods=["POST"])
     def logout():

@@ -11,7 +11,7 @@ The goal is to replace scattered paper notes with one organized system.
 
 ## Features
 
-- Staff sign-in, with a one-time setup screen for the first staff account.
+- Staff sign-in with three staff profiles (no public sign-up).
 - Employee dashboard: sidebar menu, inquiry counts, and a queue table you can filter by status.
 - Create new repair inquiries.
 - Automatically generate a unique inquiry ID.
@@ -82,11 +82,23 @@ Visit:
 
 http://127.0.0.1:5000
 
-### 7. Create the staff account (first run only)
+### 7. Create the staff profiles (first run only)
 
-The first visit opens a "Create the staff account" screen. Pick a username and a password of at least 8 characters. After that, the screen closes and everyone signs in on the login page. Passwords are stored hashed, never in plain text.
+There is no sign-up page. Create the three staff profiles from the terminal:
 
-To start over with a fresh account, stop the app and delete `instance/bench_bolt.db` (this also deletes the saved inquiries).
+```bash
+python seed_staff.py
+```
+
+It prints each username and a new random password **once**. Write them down; only a hash is saved. Sign in at http://127.0.0.1:5000 with any of them.
+
+| Profile | Role | Username |
+|---|---|---|
+| Avery Brooks | Shop coordinator | `avery.coord` |
+| Jordan Lee | Front desk | `jordan.desk` |
+| Sam Patel | Mechanic | `sam.mechanic` |
+
+All three profiles can do the same things; the role is shown in the sidebar. Lost a password? Run `python seed_staff.py --reset-passwords` to get new ones.
 
 ## Running the Tests
 
@@ -96,7 +108,7 @@ With the virtual environment activated, run:
 python -m pytest -v
 ```
 
-The current automated test suite contains 27 tests covering application routes, input validation, status changes, database persistence, staff sign-in, and the dashboard filters.
+The current automated test suite contains 30 tests covering application routes, input validation, status changes, database persistence, staff sign-in, and the dashboard filters.
 
 ## Repair Inquiry Status Rules
 
@@ -126,7 +138,7 @@ This keeps the application organized and makes the business rules easier to test
 
 - This is a local prototype.
 - All information is fictional and used for educational purposes.
-- There are no customer accounts. Staff sign in with one shared staff account; there is no password reset or multiple staff roles yet.
+- There are no customer accounts. Staff sign in with one of three staff profiles, created from the terminal. There is no sign-up page, no password reset screen, and the roles do not change what a person can do.
 - There are no online bookings or payments.
 - The application does not send messages to customers.
 - The application does not manage inventory or repair quotes.

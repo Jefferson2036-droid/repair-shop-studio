@@ -82,17 +82,28 @@ class InquiryService:
 
 
 class StaffService:
-    """Validates staff sign-in and the first-run account setup."""
+    """Creates the staff profiles and checks staff sign-in.
+
+    There is no public sign-up. Staff profiles are created from the
+    terminal with seed_staff.py.
+    """
 
     MIN_PASSWORD_LENGTH = 8
+
+    # The three staff profiles for the shop (fictional people).
+    PROFILES = [
+        {"username": "avery.coord", "display_name": "Avery Brooks", "role": "Shop coordinator"},
+        {"username": "jordan.desk", "display_name": "Jordan Lee", "role": "Front desk"},
+        {"username": "sam.mechanic", "display_name": "Sam Patel", "role": "Mechanic"},
+    ]
 
     def __init__(self, repository):
         self.repository = repository
 
-    def setup_needed(self):
-        return self.repository.count_staff() == 0
+    def has_staff(self):
+        return self.repository.count_staff() > 0
 
-    def create_first_staff(self, username, password, confirm_password):
+    def create_staff(self, username, display_name, role, password):
         username = username.strip().lower()
 
         if not (3 <= len(username) <= 30) or not username.replace("_", "").replace(".", "").isalnum():
@@ -101,17 +112,17 @@ class StaffService:
         if len(password) < self.MIN_PASSWORD_LENGTH:
             raise ValueError(f"Password must be at least {self.MIN_PASSWORD_LENGTH} characters.")
 
-        if password != confirm_password:
-            raise ValueError("Passwords do not match.")
+        if self.repository.get_by_username(username) is not None:
+            raise ValueError(f"Username {username} already exists.")
 
-        staff_id = self.repository.create_first_staff(
-            username, generate_password_hash(password)
+        return self.repository.create_staff(
+            username, display_name, role, generate_password_hash(password)
         )
 
-        if staff_id is None:
-            raise ValueError("A staff account already exists. Please sign in.")
-
-        return staff_id
+    def set_password(self, username, password):
+        if len(password) < self.MIN_PASSWORD_LENGTH:
+            raise ValueError(f"Password must be at least {self.MIN_PASSWORD_LENGTH} characters.")
+        self.repository.set_password_hash(username, generate_password_hash(password))
 
     def authenticate(self, username, password):
         """Return the staff id for a correct username and password, else None."""

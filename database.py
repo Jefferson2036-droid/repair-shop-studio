@@ -123,6 +123,8 @@ class StaffRepository:
             CREATE TABLE IF NOT EXISTS staff (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT UNIQUE NOT NULL,
+                display_name TEXT NOT NULL,
+                role TEXT NOT NULL,
                 password_hash TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
@@ -137,31 +139,25 @@ class StaffRepository:
         connection.close()
         return count
 
-    def create_first_staff(self, username, password_hash):
-        """Create the first account only if no account exists yet.
-
-        Returns the new id, or None if an account already exists.
-        The check and insert run in one transaction so two setup
-        attempts at the same time cannot both succeed.
-        """
+    def create_staff(self, username, display_name, role, password_hash):
         connection = self.connect()
+        cursor = connection.execute("""
+            INSERT INTO staff (username, display_name, role, password_hash)
+            VALUES (?, ?, ?, ?)
+        """, (username, display_name, role, password_hash))
+        connection.commit()
+        staff_id = cursor.lastrowid
+        connection.close()
+        return staff_id
 
-        try:
-            connection.execute("BEGIN IMMEDIATE")
-            count = connection.execute("SELECT COUNT(*) FROM staff").fetchone()[0]
-
-            if count > 0:
-                connection.rollback()
-                return None
-
-            cursor = connection.execute(
-                "INSERT INTO staff (username, password_hash) VALUES (?, ?)",
-                (username, password_hash)
-            )
-            connection.commit()
-            return cursor.lastrowid
-        finally:
-            connection.close()
+    def set_password_hash(self, username, password_hash):
+        connection = self.connect()
+        connection.execute(
+            "UPDATE staff SET password_hash = ? WHERE username = ?",
+            (password_hash, username)
+        )
+        connection.commit()
+        connection.close()
 
     def get_by_username(self, username):
         connection = self.connect()
