@@ -36,8 +36,36 @@ class InquiryRepository:
             )
         """)
 
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS inquiry_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                inquiry_id INTEGER NOT NULL REFERENCES inquiries(id),
+                description TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
         connection.commit()
         connection.close()
+
+    def add_event(self, inquiry_id, description):
+        connection = self.connect()
+        connection.execute(
+            "INSERT INTO inquiry_events (inquiry_id, description) VALUES (?, ?)",
+            (inquiry_id, description)
+        )
+        connection.commit()
+        connection.close()
+
+    def get_events(self, inquiry_id):
+        connection = self.connect()
+        events = connection.execute("""
+            SELECT * FROM inquiry_events
+            WHERE inquiry_id = ?
+            ORDER BY id DESC
+        """, (inquiry_id,)).fetchall()
+        connection.close()
+        return events
 
     def create_inquiry(self, inquiry_ref, rider_label, bike_type,
                        problem_description, preferred_day):

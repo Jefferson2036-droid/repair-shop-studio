@@ -32,7 +32,7 @@ def test_home_page_loads(tmp_path):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert b"Repair inquiry queue" in response.data
+    assert b"Repair queue" in response.data
 
 
 def test_valid_inquiry_can_be_submitted(tmp_path):

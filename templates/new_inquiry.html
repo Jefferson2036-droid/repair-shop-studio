@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block title %}New inquiry{% endblock %}
-{% block eyebrow %}<a href="{{ url_for('home') }}" class="crumb">Repair queue</a> / Intake{% endblock %}
-{% block heading %}New repair inquiry{% endblock %}
-
 {% block content %}
+<div class="page-top">
+    <div>
+        <p class="today"><a href="{{ url_for('home') }}" class="crumb">Repair queue</a> / Intake</p>
+        <h1>New repair inquiry</h1>
+    </div>
+</div>
 <section class="panel form-card">
     <form method="POST" action="{{ url_for('new_inquiry') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -59,7 +62,7 @@
 
         <div class="form-actions">
             <a href="{{ url_for('home') }}" class="secondary-button">Cancel</a>
-            <button type="submit" class="primary-button">Save Inquiry</button>
+            <button type="submit" class="dark-button">Save Inquiry</button>
         </div>
     </form>
 </section>

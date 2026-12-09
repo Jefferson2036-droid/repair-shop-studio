@@ -20,7 +20,7 @@ class InquiryService:
         self.repository = repository
 
     def create_inquiry(self, rider_label, bike_type,
-                       problem_description, preferred_day=""):
+                       problem_description, preferred_day="", actor=None):
 
         rider_label = rider_label.strip()
         bike_type = bike_type.strip().lower()
@@ -52,9 +52,13 @@ class InquiryService:
             preferred_day
         )
 
+        self.repository.add_event(
+            inquiry_id, f"Created by {actor}" if actor else "Created"
+        )
+
         return inquiry_id
 
-    def change_status(self, inquiry_id, new_status):
+    def change_status(self, inquiry_id, new_status, actor=None):
         inquiry = self.repository.get_inquiry(inquiry_id)
 
         if inquiry is None:
@@ -77,6 +81,11 @@ class InquiryService:
 
         if not updated:
             raise ValueError("Status update failed. Please try again.")
+
+        self.repository.add_event(
+            inquiry_id,
+            f"{new_status} by {actor}" if actor else new_status
+        )
 
         return new_status
 

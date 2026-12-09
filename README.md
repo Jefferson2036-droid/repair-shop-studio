@@ -12,7 +12,9 @@ The goal is to replace scattered paper notes with one organized system.
 ## Features
 
 - Staff sign-in with three staff profiles (no public sign-up).
-- Employee dashboard: sidebar menu, inquiry counts, and a queue table you can filter by status.
+- Service desk dashboard: sidebar menu, status count cards that filter the queue, search by reference, rider or problem, and a split view with the queue on the left and the selected inquiry on the right.
+- Progress bar for each inquiry (Pending review → Accepted → Completed, or Declined).
+- Activity log on each inquiry showing who created it and who changed its status.
 - Create new repair inquiries.
 - Automatically generate a unique inquiry ID.
 - Select a bike type: City, Road, or Other.
@@ -110,7 +112,7 @@ With the virtual environment activated, run:
 python -m pytest -v
 ```
 
-The current automated test suite contains 30 tests covering application routes, input validation, status changes, database persistence, staff sign-in, and the dashboard filters.
+The current automated test suite contains 35 tests covering application routes, input validation, status changes, database persistence, staff sign-in, search and filters, the activity log, and which buttons each status shows.
 
 ## Repair Inquiry Status Rules
 

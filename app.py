@@ -2,7 +2,7 @@ import functools
 import hmac
 import os
 import secrets
-from datetime import date
+from datetime import date, datetime, timezone
 
 from flask import (
     Flask,
@@ -97,10 +97,28 @@ def create_app(database_path=None):
 
     @app.context_processor
     def dashboard_context():
+        hour = datetime.now().hour
         return {
             "current_staff": g.get("staff"),
-            "today": f"{date.today():%A, %B} {date.today().day}"
+            "today": f"{date.today():%A, %B} {date.today().day}",
+            "greeting": "Good morning" if hour < 12 else "Good afternoon" if hour < 18 else "Good evening"
         }
+
+    @app.template_filter("ago")
+    def time_ago(timestamp):
+        """Turn a saved UTC timestamp into '12 min', '3 h' or '2 d'."""
+        try:
+            saved = datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+        except (TypeError, ValueError):
+            return ""
+        minutes = max(0, int((datetime.now(timezone.utc) - saved).total_seconds() // 60))
+        if minutes < 1:
+            return "just now"
+        if minutes < 60:
+            return f"{minutes} min ago"
+        if minutes < 60 * 24:
+            return f"{minutes // 60} h ago"
+        return f"{minutes // (60 * 24)} d ago"
 
     # --- Sign in and sign out (no public sign-up) ------------------------------
 
@@ -132,18 +150,22 @@ def create_app(database_path=None):
 
     # --- Dashboard ------------------------------------------------------
 
-    @app.route("/")
-    @login_required
-    def home():
+    def render_dashboard(selected_id=None):
+        """The service desk: filtered queue on the left, one inquiry on the right."""
         all_inquiries = repository.get_all_inquiries()
         status_filter = request.args.get("status", "")
+        search = request.args.get("q", "").strip()
 
         if status_filter not in STATUS_FILTERS:
             status_filter = ""
 
+        term = search.lower()
         inquiries = [
             inquiry for inquiry in all_inquiries
-            if not status_filter or inquiry["status"] == status_filter
+            if (not status_filter or inquiry["status"] == status_filter)
+            and (not term or term in (
+                inquiry["inquiry_ref"] + " " + inquiry["rider_label"] + " " + inquiry["problem_description"]
+            ).lower())
         ]
 
         counts = {
@@ -151,14 +173,31 @@ def create_app(database_path=None):
             for status in STATUS_FILTERS
         }
 
+        selected = None
+        if selected_id is not None:
+            selected = repository.get_inquiry(selected_id)
+            if selected is None:
+                abort(404)
+        elif inquiries:
+            selected = inquiries[0]
+
         return render_template(
             "index.html",
             inquiries=inquiries,
             total=len(all_inquiries),
             counts=counts,
             status_filter=status_filter,
-            status_filters=STATUS_FILTERS
+            status_filters=STATUS_FILTERS,
+            search=search,
+            selected=selected,
+            events=repository.get_events(selected["id"]) if selected else [],
+            steps=["Pending review", "Accepted", "Completed"]
         )
+
+    @app.route("/")
+    @login_required
+    def home():
+        return render_dashboard()
 
     @app.route("/new", methods=["GET", "POST"])
     @login_required
@@ -169,7 +208,8 @@ def create_app(database_path=None):
                     request.form.get("rider_label", ""),
                     request.form.get("bike_type", ""),
                     request.form.get("problem_description", ""),
-                    request.form.get("preferred_day", "")
+                    request.form.get("preferred_day", ""),
+                    actor=g.staff["display_name"]
                 )
 
                 flash("Repair inquiry successfully saved.", "success")
@@ -183,12 +223,7 @@ def create_app(database_path=None):
     @app.route("/inquiry/<int:inquiry_id>")
     @login_required
     def inquiry_detail(inquiry_id):
-        inquiry = repository.get_inquiry(inquiry_id)
-
-        if inquiry is None:
-            abort(404)
-
-        return render_template("detail.html", inquiry=inquiry)
+        return render_dashboard(selected_id=inquiry_id)
 
     @app.route("/inquiry/<int:inquiry_id>/status", methods=["POST"])
     @login_required
@@ -196,13 +231,18 @@ def create_app(database_path=None):
         new_status = request.form.get("status", "")
 
         try:
-            service.change_status(inquiry_id, new_status)
+            service.change_status(inquiry_id, new_status, actor=g.staff["display_name"])
             flash("Inquiry status successfully updated.", "success")
 
         except ValueError as error:
             flash(str(error), "error")
 
-        return redirect(url_for("inquiry_detail", inquiry_id=inquiry_id))
+        return redirect(url_for(
+            "inquiry_detail",
+            inquiry_id=inquiry_id,
+            status=request.form.get("return_status") or None,
+            q=request.form.get("return_q") or None
+        ))
 
     return app
 
