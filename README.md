@@ -90,15 +90,17 @@ There is no sign-up page. Create the three staff profiles from the terminal:
 python seed_staff.py
 ```
 
-It prints each username and a new random password **once**. Write them down; only a hash is saved. Sign in at http://127.0.0.1:5000 with any of them.
+Then sign in at http://127.0.0.1:5000 with any of these **demo** profiles:
 
-| Profile | Role | Username |
-|---|---|---|
-| Avery Brooks | Shop coordinator | `avery.coord` |
-| Jordan Lee | Front desk | `jordan.desk` |
-| Sam Patel | Mechanic | `sam.mechanic` |
+| Profile | Role | Username | Password |
+|---|---|---|---|
+| Avery Brooks | Shop coordinator | `avery.coord` | `Avery-Bench-2026` |
+| Jordan Lee | Front desk | `jordan.desk` | `Jordan-Bench-2026` |
+| Sam Patel | Mechanic | `sam.mechanic` | `Sam-Bench-2026` |
 
-All three profiles can do the same things; the role is shown in the sidebar. Lost a password? Run `python seed_staff.py --reset-passwords` to get new ones.
+These passwords are public on purpose so classmates and the instructor can try this class prototype. All data is fictional. The database stores only a hash of each password. A real shop would give each person their own private password.
+
+All three profiles can do the same things; the role is shown in the sidebar. Running `python seed_staff.py` again resets all three back to these passwords.
 
 ## Running the Tests
 

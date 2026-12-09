@@ -91,10 +91,13 @@ class StaffService:
     MIN_PASSWORD_LENGTH = 8
 
     # The three staff profiles for the shop (fictional people).
+    # DEMO PASSWORDS: published on purpose so classmates and the
+    # instructor can sign in to this class prototype. Fictional data
+    # only. A real shop would never keep passwords in the code.
     PROFILES = [
-        {"username": "avery.coord", "display_name": "Avery Brooks", "role": "Shop coordinator"},
-        {"username": "jordan.desk", "display_name": "Jordan Lee", "role": "Front desk"},
-        {"username": "sam.mechanic", "display_name": "Sam Patel", "role": "Mechanic"},
+        {"username": "avery.coord", "display_name": "Avery Brooks", "role": "Shop coordinator", "password": "Avery-Bench-2026"},
+        {"username": "jordan.desk", "display_name": "Jordan Lee", "role": "Front desk", "password": "Jordan-Bench-2026"},
+        {"username": "sam.mechanic", "display_name": "Sam Patel", "role": "Mechanic", "password": "Sam-Bench-2026"},
     ]
 
     def __init__(self, repository):

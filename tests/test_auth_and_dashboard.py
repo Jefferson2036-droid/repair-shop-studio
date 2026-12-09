@@ -54,42 +54,40 @@ def test_login_page_explains_how_to_create_profiles(tmp_path):
 
 def test_seed_creates_three_profiles_that_can_sign_in(tmp_path):
     database_path = str(tmp_path / "test.db")
-    printed = seed_staff.main(database_path)
+    results = seed_staff.main(database_path)
 
-    assert len(printed) == 3
+    assert [note for _, note in results] == ["created"] * 3
     app = create_app(database_path)
     assert app.extensions["staff_repository"].count_staff() == 3
 
-    for profile, password, note in printed:
-        assert note == "created"
-        staff_id = app.extensions["staff_service"].authenticate(profile["username"], password)
-        assert staff_id is not None
+    for profile, _ in results:
+        assert app.extensions["staff_service"].authenticate(profile["username"], profile["password"]) is not None
 
 
-def test_seed_twice_does_not_duplicate_or_change_passwords(tmp_path):
+def test_seed_twice_does_not_duplicate_and_restores_demo_password(tmp_path):
     database_path = str(tmp_path / "test.db")
-    first = seed_staff.main(database_path)
-    second = seed_staff.main(database_path)
+    seed_staff.main(database_path)
 
     app = create_app(database_path)
+    service = app.extensions["staff_service"]
+    profile = service.PROFILES[0]
+    service.set_password(profile["username"], "changed-password-1")
+
+    seed_staff.main(database_path)
+
     assert app.extensions["staff_repository"].count_staff() == 3
-    assert all(password is None for _, password, _ in second)
-
-    profile, password, _ = first[0]
-    assert app.extensions["staff_service"].authenticate(profile["username"], password) is not None
+    assert service.authenticate(profile["username"], profile["password"]) is not None
+    assert service.authenticate(profile["username"], "changed-password-1") is None
 
 
-def test_reset_passwords_replaces_old_password(tmp_path):
+def test_demo_passwords_are_stored_as_hashes(tmp_path):
     database_path = str(tmp_path / "test.db")
-    first = seed_staff.main(database_path)
-    reset = seed_staff.main(database_path, reset=True)
+    seed_staff.main(database_path)
+    repository = create_app(database_path).extensions["staff_repository"]
 
-    service = create_app(database_path).extensions["staff_service"]
-    profile, old_password, _ = first[0]
-    _, new_password, _ = reset[0]
-
-    assert service.authenticate(profile["username"], old_password) is None
-    assert service.authenticate(profile["username"], new_password) is not None
+    for profile in seed_staff.StaffService.PROFILES:
+        stored = repository.get_by_username(profile["username"])["password_hash"]
+        assert profile["password"] not in stored
 
 
 def test_short_password_or_duplicate_username_is_rejected(tmp_path):
