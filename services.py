@@ -1,6 +1,8 @@
 
 import uuid
 
+from werkzeug.security import check_password_hash, generate_password_hash
+
 
 class InquiryService:
     """Validates inquiries and enforces repair shop rules."""
@@ -77,3 +79,45 @@ class InquiryService:
             raise ValueError("Status update failed. Please try again.")
 
         return new_status
+
+
+class StaffService:
+    """Validates staff sign-in and the first-run account setup."""
+
+    MIN_PASSWORD_LENGTH = 8
+
+    def __init__(self, repository):
+        self.repository = repository
+
+    def setup_needed(self):
+        return self.repository.count_staff() == 0
+
+    def create_first_staff(self, username, password, confirm_password):
+        username = username.strip().lower()
+
+        if not (3 <= len(username) <= 30) or not username.replace("_", "").replace(".", "").isalnum():
+            raise ValueError("Username must be 3–30 letters, numbers, dots or underscores.")
+
+        if len(password) < self.MIN_PASSWORD_LENGTH:
+            raise ValueError(f"Password must be at least {self.MIN_PASSWORD_LENGTH} characters.")
+
+        if password != confirm_password:
+            raise ValueError("Passwords do not match.")
+
+        staff_id = self.repository.create_first_staff(
+            username, generate_password_hash(password)
+        )
+
+        if staff_id is None:
+            raise ValueError("A staff account already exists. Please sign in.")
+
+        return staff_id
+
+    def authenticate(self, username, password):
+        """Return the staff id for a correct username and password, else None."""
+        staff = self.repository.get_by_username(username.strip().lower())
+
+        if staff is None or not check_password_hash(staff["password_hash"], password):
+            return None
+
+        return staff["id"]

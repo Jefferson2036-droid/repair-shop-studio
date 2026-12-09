@@ -102,3 +102,79 @@ class InquiryRepository:
         connection.close()
 
         return updated
+
+
+class StaffRepository:
+    """Handles saving and retrieving staff accounts."""
+
+    def __init__(self, database_path):
+        self.database_path = database_path
+        self.initialize_database()
+
+    def connect(self):
+        connection = sqlite3.connect(self.database_path)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    def initialize_database(self):
+        connection = self.connect()
+
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS staff (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        connection.commit()
+        connection.close()
+
+    def count_staff(self):
+        connection = self.connect()
+        count = connection.execute("SELECT COUNT(*) FROM staff").fetchone()[0]
+        connection.close()
+        return count
+
+    def create_first_staff(self, username, password_hash):
+        """Create the first account only if no account exists yet.
+
+        Returns the new id, or None if an account already exists.
+        The check and insert run in one transaction so two setup
+        attempts at the same time cannot both succeed.
+        """
+        connection = self.connect()
+
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            count = connection.execute("SELECT COUNT(*) FROM staff").fetchone()[0]
+
+            if count > 0:
+                connection.rollback()
+                return None
+
+            cursor = connection.execute(
+                "INSERT INTO staff (username, password_hash) VALUES (?, ?)",
+                (username, password_hash)
+            )
+            connection.commit()
+            return cursor.lastrowid
+        finally:
+            connection.close()
+
+    def get_by_username(self, username):
+        connection = self.connect()
+        staff = connection.execute(
+            "SELECT * FROM staff WHERE username = ?", (username,)
+        ).fetchone()
+        connection.close()
+        return staff
+
+    def get_by_id(self, staff_id):
+        connection = self.connect()
+        staff = connection.execute(
+            "SELECT * FROM staff WHERE id = ?", (staff_id,)
+        ).fetchone()
+        connection.close()
+        return staff

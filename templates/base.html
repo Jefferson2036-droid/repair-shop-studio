@@ -1,39 +1,81 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bench & Bolt | Repair Management</title>
+    <title>{% block title %}Repair Queue{% endblock %} | Bench & Bolt Staff</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body>
-    <header class="topbar">
+<body class="{% if current_staff %}app-body{% else %}auth-body{% endif %}">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+{% if current_staff %}
+    {% set active = request.args.get('status', '') %}
+    <aside class="sidebar" aria-label="Staff navigation">
         <div class="brand">
-            <span class="brand-icon">B&B</span>
+            <span class="brand-mark" aria-hidden="true">B&amp;B</span>
             <div>
-                <h1>Bench & Bolt</h1>
-                <p>BIKE REPAIR MANAGEMENT</p>
+                <strong>Bench &amp; Bolt</strong>
+                <span>Staff portal</span>
             </div>
         </div>
+
+        <a href="{{ url_for('new_inquiry') }}" class="sidebar-cta">+ New inquiry</a>
+
         <nav>
-            <a href="{{ url_for('home') }}">Repair Queue</a>
-            <a href="{{ url_for('new_inquiry') }}" class="nav-button">+ New Inquiry</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="alert {{ category }}">{{ message }}</div>
+            <p class="nav-label">Repair queue</p>
+            <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' and not active %}aria-current="page"{% endif %}>All inquiries</a>
+            {% for status in ['Pending review', 'Accepted', 'Completed', 'Declined'] %}
+                <a href="{{ url_for('home', status=status) }}" {% if request.endpoint == 'home' and active == status %}aria-current="page"{% endif %}>
+                    <span class="dot {{ status|lower|replace(' ', '-') }}" aria-hidden="true"></span>{{ status }}
+                </a>
             {% endfor %}
-        {% endwith %}
+        </nav>
 
-        {% block content %}{% endblock %}
+        <div class="sidebar-user">
+            <span class="avatar" aria-hidden="true">{{ current_staff['username'][:1]|upper }}</span>
+            <div>
+                <strong>{{ current_staff['username'] }}</strong>
+                <span>Shop coordinator</span>
+            </div>
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link-button">Sign out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div>
+                <p class="eyebrow">{% block eyebrow %}Workspace{% endblock %}</p>
+                <h1>{% block heading %}Repair queue{% endblock %}</h1>
+            </div>
+            <p class="today">{{ today }}</p>
+        </header>
+
+        <main id="main" class="content">
+            {% include "_flashes.html" %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer>Bench &amp; Bolt · Local staff prototype · Fictional data only</footer>
+    </div>
+{% else %}
+    <main id="main" class="auth-main">
+        <div class="auth-card">
+            <div class="brand brand-dark">
+                <span class="brand-mark" aria-hidden="true">B&amp;B</span>
+                <div>
+                    <strong>Bench &amp; Bolt</strong>
+                    <span>Staff portal</span>
+                </div>
+            </div>
+            {% include "_flashes.html" %}
+            {% block auth %}{% endblock %}
+        </div>
+        <p class="auth-note">For shop staff only. Local prototype with fictional data.</p>
     </main>
-
-    <footer>
-        <p>Bench & Bolt · Local Repair Management Prototype</p>
-    </footer>
+{% endif %}
 </body>
 </html>
