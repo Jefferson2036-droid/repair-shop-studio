@@ -9,6 +9,13 @@ The application helps shop staff organize repair inquiries, review submitted inf
 
 The goal is to replace scattered paper notes with one organized system.
 
+## Team
+
+| Member | GitHub | Built | Reviewed |
+|---|---|---|---|
+| Sarosh Aboobakker | https://github.com/SaroshAboobakker | Inquiry intake, repair queue, status rules, SQLite repository, original tests | Jefferson's dashboard and staff sign-in (PR #2) |
+| Jefferson Rodas | https://github.com/Jefferson2036-droid | Service desk dashboard, staff sign-in and profiles, activity log, Review 1 plan | Sarosh's intake, queue and status rules |
+
 ## Features
 
 - Staff sign-in with three staff profiles (no public sign-up).
