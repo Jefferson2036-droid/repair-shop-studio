@@ -1,18 +1,15 @@
-
 {% extends "base.html" %}
-
+{% block title %}New inquiry{% endblock %}
 {% block content %}
-<section class="page-heading">
+<div class="page-top">
     <div>
-        <p class="eyebrow">INTAKE</p>
-        <h2>New Repair Inquiry</h2>
-        <p class="subtitle">Enter the rider's information and describe the repair needed.</p>
+        <p class="today"><a href="{{ url_for('home') }}" class="crumb">Repair queue</a> / Intake</p>
+        <h1>New repair inquiry</h1>
     </div>
-    <a href="{{ url_for('home') }}" class="back-link">← Back to Queue</a>
-</section>
-
-<section class="form-card">
+</div>
+<section class="panel form-card">
     <form method="POST" action="{{ url_for('new_inquiry') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
             <label for="rider_label">Rider Label</label>
             <input
@@ -65,7 +62,7 @@
 
         <div class="form-actions">
             <a href="{{ url_for('home') }}" class="secondary-button">Cancel</a>
-            <button type="submit" class="primary-button">Save Inquiry</button>
+            <button type="submit" class="dark-button">Save Inquiry</button>
         </div>
     </form>
 </section>

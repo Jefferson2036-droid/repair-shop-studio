@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block auth %}
+<h1 class="auth-title">Sign in</h1>
+<p class="auth-sub">Use your staff account to open the repair queue.</p>
+
+{% if not has_staff %}
+    <div class="alert error" role="alert">No staff profiles exist yet. In the project folder, run <code>python seed_staff.py</code>, then sign in with one of the printed usernames.</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('login') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required autofocus
+               value="{{ request.form.get('username', '') }}">
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="primary-button full-button">Sign in</button>
+</form>
+{% endblock %}

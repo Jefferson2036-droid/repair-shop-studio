@@ -1,39 +1,69 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bench & Bolt | Repair Management</title>
+    <title>{% block title %}Repair queue{% endblock %} | Bench & Bolt Service desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body>
-    <header class="topbar">
+<body class="{% if current_staff %}app-body{% else %}auth-body{% endif %}">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+{% if current_staff %}
+    {% set active = request.args.get('status', '') %}
+    <aside class="sidebar" aria-label="Staff navigation">
         <div class="brand">
-            <span class="brand-icon">B&B</span>
+            <span class="brand-mark">{% with size=22 %}{% include "_bike.svg.html" %}{% endwith %}</span>
             <div>
-                <h1>Bench & Bolt</h1>
-                <p>BIKE REPAIR MANAGEMENT</p>
+                <strong>Bench &amp; Bolt</strong>
+                <span>Service desk</span>
             </div>
         </div>
+
         <nav>
-            <a href="{{ url_for('home') }}">Repair Queue</a>
-            <a href="{{ url_for('new_inquiry') }}" class="nav-button">+ New Inquiry</a>
+            <a href="{{ url_for('home') }}" {% if request.endpoint in ['home', 'inquiry_detail'] and active != 'Completed' %}aria-current="page"{% endif %}>Repair queue</a>
+            <a href="{{ url_for('new_inquiry') }}" {% if request.endpoint == 'new_inquiry' %}aria-current="page"{% endif %}>New inquiry</a>
+            <a href="{{ url_for('home', status='Completed') }}" {% if active == 'Completed' %}aria-current="page"{% endif %}>Completed work</a>
         </nav>
-    </header>
 
-    <main class="container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="alert {{ category }}">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
+        <div class="sidebar-user">
+            <span class="avatar" aria-hidden="true">{{ current_staff['display_name'][:1]|upper }}</span>
+            <div>
+                <strong>{{ current_staff['display_name'] }}</strong>
+                <span>{{ current_staff['role'] }}</span>
+            </div>
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link-button">Sign out</button>
+            </form>
+        </div>
+    </aside>
 
-        {% block content %}{% endblock %}
+    <div class="app-main">
+        <main id="main" class="content">
+            {% include "_flashes.html" %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer>Bench &amp; Bolt · Local staff prototype · Fictional data only</footer>
+    </div>
+{% else %}
+    <main id="main" class="auth-main">
+        <div class="auth-card">
+            <div class="brand brand-dark">
+                <span class="brand-mark">{% with size=22 %}{% include "_bike.svg.html" %}{% endwith %}</span>
+                <div>
+                    <strong>Bench &amp; Bolt</strong>
+                    <span>Service desk</span>
+                </div>
+            </div>
+            {% include "_flashes.html" %}
+            {% block auth %}{% endblock %}
+        </div>
+        <p class="auth-note">For shop staff only. Local prototype with fictional data.</p>
     </main>
-
-    <footer>
-        <p>Bench & Bolt · Local Repair Management Prototype</p>
-    </footer>
+{% endif %}
 </body>
 </html>

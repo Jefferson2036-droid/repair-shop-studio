@@ -11,6 +11,10 @@ The goal is to replace scattered paper notes with one organized system.
 
 ## Features
 
+- Staff sign-in with three staff profiles (no public sign-up).
+- Service desk dashboard: sidebar menu, status count cards that filter the queue, search by reference, rider or problem, and a split view with the queue on the left and the selected inquiry on the right.
+- Progress bar for each inquiry (Pending review → Accepted → Completed, or Declined).
+- Activity log on each inquiry showing who created it and who changed its status.
 - Create new repair inquiries.
 - Automatically generate a unique inquiry ID.
 - Select a bike type: City, Road, or Other.
@@ -80,6 +84,26 @@ Visit:
 
 http://127.0.0.1:5000
 
+### 7. Create the staff profiles (first run only)
+
+There is no sign-up page. Create the three staff profiles from the terminal:
+
+```bash
+python seed_staff.py
+```
+
+Then sign in at http://127.0.0.1:5000 with any of these **demo** profiles:
+
+| Profile | Role | Username | Password |
+|---|---|---|---|
+| Avery Brooks | Shop coordinator | `avery.coord` | `Avery-Bench-2026` |
+| Jordan Lee | Front desk | `jordan.desk` | `Jordan-Bench-2026` |
+| Sam Patel | Mechanic | `sam.mechanic` | `Sam-Bench-2026` |
+
+These passwords are public on purpose so classmates and the instructor can try this class prototype. All data is fictional. The database stores only a hash of each password. A real shop would give each person their own private password.
+
+All three profiles can do the same things; the role is shown in the sidebar. Running `python seed_staff.py` again resets all three back to these passwords.
+
 ## Running the Tests
 
 With the virtual environment activated, run:
@@ -88,7 +112,7 @@ With the virtual environment activated, run:
 python -m pytest -v
 ```
 
-The current automated test suite contains 14 tests covering application routes, input validation, status changes, and database persistence.
+The current automated test suite contains 35 tests covering application routes, input validation, status changes, database persistence, staff sign-in, search and filters, the activity log, and which buttons each status shows.
 
 ## Repair Inquiry Status Rules
 
@@ -118,7 +142,7 @@ This keeps the application organized and makes the business rules easier to test
 
 - This is a local prototype.
 - All information is fictional and used for educational purposes.
-- There are no customer accounts or login system.
+- There are no customer accounts. Staff sign in with one of three staff profiles, created from the terminal. There is no sign-up page, no password reset screen, and the roles do not change what a person can do.
 - There are no online bookings or payments.
 - The application does not send messages to customers.
 - The application does not manage inventory or repair quotes.
