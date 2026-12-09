@@ -3,16 +3,16 @@
 ## 1. Project Information
 
 **Project:** Bench & Bolt – Repair Inquiry Manager
+
 **Course:** IS218
-**Student:** Sarosh Aboobakker
-**Team:** Individual project
+
+**Team members:** Sarosh Aboobakker and Jefferson Rodas
+
 **Repository:** https://github.com/SaroshAboobakker/repair-shop-studio
 
-**Selected customer:** Maya Chen, fictional owner of Bench & Bolt, a neighborhood bike repair shop.
+**Simulated customer:** Maya Chen, owner of the fictional Bench & Bolt neighborhood bike repair shop.
 
 ## 2. Customer Problem
-
-The simulated customer described a problem with repair inquiries arriving through scattered paper notes and messages. This made it difficult for staff to organize requests and track their progress.
 
 The simulated customer described a problem with repair inquiries arriving through scattered paper notes and messages. This made it difficult for staff to organize requests and track their progress.
 
@@ -138,21 +138,14 @@ AI suggested this pattern. I reviewed the suggestion and used it because it fit 
 
 If I repeated the project, I would continue separating business rules from database operations while keeping the implementation as simple as possible.
 
-## 7. Contributions
+## 7. Team Contributions and Responsibilities
 
-This is an individual project.
+This is a two-person group project. Each team member has assigned responsibilities, and the other member is expected to review that work.
 
-**Student responsibilities:**
-
-* Customer discovery and scope decisions
-* Requirements and user stories
-* Architecture and design decisions
-* Python and Flask implementation
-* Database implementation
-* Website templates and styling
-* Automated testing
-* Manual testing
-* Git and GitHub documentation
+| Team member | Responsibilities | Review responsibility | Status |
+|---|---|---|---|
+| Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Review Jefferson's pull requests and test his changes | Main application work implemented; review of Jefferson's work pending |
+| Jefferson Rodas | Needs Follow-up flag and related tests, GitHub Actions workflow for pytest, and new-user setup instructions | Test Sarosh's application, run the test suite, and trace a request through its status changes | In progress |
 
 **AI assistance:**
 
@@ -161,9 +154,7 @@ This is an individual project.
 * Assisted with code drafting and debugging.
 * Helped develop automated tests and project documentation.
 
-I reviewed the generated code, ran the application, and executed the tests.
-
-No real classmate cross-review has been completed yet.
+I reviewed the generated code, ran the application, and executed the tests. AI assistance does not replace either team member's responsibilities or code review.
 
 ## 8. Implementation Progress
 
@@ -185,16 +176,18 @@ No real classmate cross-review has been completed yet.
 * Python compilation completed successfully.
 * Manual inquiry creation worked.
 * Manual status updates worked.
-* Inquiry information remained saved after restarting the application.
-* Automated test suite passed all 14 tests.
+* Inquiry information remained saved after manually restarting the application, as recorded in the earlier project checks.
+* The automated test suite was freshly run and all 14 tests passed.
 
-**Automated test result:**
+**Latest automated test result:**
 
 14 passed in 0.11 seconds.
 
-The test output is available in the local project history and can be reproduced with:
+The test output can be reproduced from the project folder with:
 
 `python -m pytest -v`
+
+The automated database reconnection test checks that an inquiry survives a database reconnection. This is separate from the earlier manual application restart check.
 
 ## 9. Git and Repository Evidence
 
@@ -204,7 +197,7 @@ Initial commit: `2d0eb00` – Build Bench and Bolt repair inquiry manager.
 
 Second commit: `50143b3` – Ignore original customer kit archive.
 
-The project was pushed to GitHub:
+The project is available on GitHub:
 
 https://github.com/SaroshAboobakker/repair-shop-studio
 
@@ -225,42 +218,109 @@ The following features are outside the agreed scope:
 
 The application is not intended for public deployment.
 
-## 11. Customer Change Request
+## 11. Customer Change Request: Needs Follow-up
 
-The optional Needs Follow-up flag has not been introduced or implemented.
+Jefferson is responsible for the proposed Needs Follow-up flag and its related tests.
 
-Its scope and timing remain undecided. It will not be added without checking the course's protected finishing-week requirements and documenting the decision.
+**Status: In progress; not yet implemented or tested.**
+
+The flag is intended to help staff identify inquiries that need another follow-up action. Its final behavior and integration will be documented after the work is completed and reviewed.
 
 ## 12. Peer Review and Quality Improvement
 
 **Status: Pending.**
 
-A real classmate has not yet completed an uncoached review.
+The planned team review has not yet been completed:
 
-Next steps:
+* Jefferson still needs to test Sarosh's application, run the test suite, and trace a request through Pending review → Accepted → Completed.
+* Sarosh still needs to review and merge Jefferson's pull requests after checking the changes.
+* A non-team classmate has not yet completed an independent review.
+
+The planned outside review process is:
 
 1. Ask a classmate to use the application independently.
 2. Have them report a specific problem or usability finding.
 3. Record the finding in a GitHub issue.
 4. Respond to the issue and make a meaningful improvement.
-5. Rerun relevant automated and manual checks.
-6. Record the actual results and link the evidence here.
+5. Have the classmate retry the relevant workflow.
+6. Rerun relevant automated and manual checks.
+7. Record the actual results and link the evidence here.
 
 No peer feedback, issue, or improvement is claimed until it happens.
 
+## Review 2 — First Working Slice
+
+The first working slice includes the basic repair inquiry workflow.
+
+**Verified through automated tests:**
+
+* The home page loads.
+* A valid inquiry can be submitted.
+* Invalid inquiry information is rejected and not saved.
+* Service validation checks reject blank descriptions, unsupported bike types, descriptions over 240 characters, and preferred days over 40 characters.
+* The database reconnection test confirms that an inquiry remains available after reconnecting to the database.
+
+The earlier manual project checks also recorded successful inquiry creation and saved information after restarting the application.
+
+**Test evidence:** `tests/test_app.py` and `tests/test_services.py`.
+
+**Remaining work:** Jefferson's independent review and the Needs Follow-up change are not done yet.
+
+## Review 3 — Integrated Build
+
+The current application includes inquiry creation, the queue, inquiry details, and status management.
+
+**Verified through automated tests:**
+
+* Allowed status transitions are accepted.
+* An invalid status change is rejected.
+* A Pending review inquiry cannot move directly to Completed.
+* A Declined inquiry cannot change status.
+* A Completed inquiry cannot change status.
+
+The latest full test run completed with **14 passed in 0.11 seconds**.
+
+**Team integration work:**
+
+* Jefferson's review of Sarosh's workflow is not done yet.
+* Jefferson's Needs Follow-up flag and related tests are in progress.
+* The GitHub Actions workflow and new-user setup instructions are in progress.
+* Sarosh's review of Jefferson's pull requests is not done yet.
+
+## Review 4 — Improve and Hand Off
+
+**Current test result:** 14 automated tests passed in 0.11 seconds.
+
+**Work completed by Sarosh:** The main Flask application, inquiry form, queue, status rules, database work, and current project documentation.
+
+**Work assigned to Jefferson:** Needs Follow-up flag and tests, GitHub Actions workflow, and new-user setup instructions. This work is still in progress.
+
+**Not done yet:**
+
+* Jefferson's independent review and workflow walkthrough.
+* Sarosh's review of Jefferson's pull requests.
+* Completion and testing of the Needs Follow-up flag.
+* Completion and verification of the GitHub Actions workflow.
+* Final new-user setup instructions.
+* Independent review by a non-team classmate.
+* A GitHub issue based on that classmate's feedback.
+* A documented improvement and classmate retry.
+* Final simulated customer handoff and acceptance.
+
+These items will be updated only after the work and reviews actually happen.
+
 ## 13. Final Handoff
 
-**Current result:** The main repair inquiry workflow has been implemented and the 14-test automated suite has passed.
+**Current result:** The main repair inquiry workflow has been implemented, and the latest 14-test automated suite has passed.
 
 **Remaining work:**
 
-* Real classmate review
-* GitHub issue and response
-* Evidence-based improvement and retesting
-* Final customer acceptance conversation
-* Final documentation and handoff
+* Complete the team's assigned work and reviews.
+* Finish the Needs Follow-up feature and related tests.
+* Complete and verify setup instructions and GitHub Actions.
+* Complete the non-team classmate review and evidence-based improvement.
+* Complete final documentation and handoff.
 
 The simulated customer's approval of the requirements is not the same as proof of real-world customer acceptance.
 
 The final handoff will distinguish implemented features, verified checks, known limitations, and unfinished work.
-
