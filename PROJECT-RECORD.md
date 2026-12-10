@@ -242,7 +242,7 @@ The planned team review has not yet been completed:
 
 * Jefferson still needs to test Sarosh's application, run the test suite, and trace a request through Pending review → Accepted → Completed.
 * Sarosh still needs to review and merge Jefferson's pull requests after checking the changes.
-* A non-team classmate has not yet completed an independent review.
+* A non-team classmate review has started: see **Classmate review: issue #3** below.
 
 The planned outside review process is:
 
@@ -256,6 +256,16 @@ The planned outside review process is:
 
 No peer feedback, issue, or improvement is claimed until it happens.
 
+### Classmate review: issue #3
+
+**Real peer (not a teammate):** moo29-sketch, Dec 9. [Issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3).
+
+- **Finding:** the Review 1 plan calls intake and queue management coordinator tasks, but the review used the front-desk profile. The README says all three profiles have the same permissions; the plan did not. Suggested adding that sentence to the plan.
+- **What the reviewer confirmed worked:** signed in as front desk, created a city-bike inquiry for a squeaking rear brake and found it in the queue; a blank description was rejected and not saved; accepted and completed the inquiry; a separate Pending review inquiry offered no Complete action; the inquiry was still there after starting a fresh app on the same database file.
+- **Limits the reviewer reported:** used a ZIP copy and an existing Flask install because their environment could not reach GitHub or download packages; the walkthrough was AI-assisted with Flask's test client; no live browser test and no Ctrl+C restart.
+- **Our decision:** act. Added a sentence to the Review 1 plan saying the coordinator is a job, not a permission, and that all three profiles can do every coordinator task.
+- **Retry:** not done yet. The reviewer will reread the plan, and if possible repeat the task in a browser with a Ctrl+C restart, then comment on issue #3.
+
 ## Review 1 — Plan
 
 **Team:** Sarosh Aboobakker and Jefferson Rodas.
@@ -266,6 +276,7 @@ No peer feedback, issue, or improvement is claimed until it happens.
 - **Simulated customer need:** one place for the shop coordinator to enter, review and track repair inquiries instead of paper notes.
 - **Options compared:** A — staff intake (the coordinator enters requests and runs the queue) vs. B — rider intake (riders use a public form, staff review it).
 - **Our choice:** Option A. It covers the whole workflow with one role and avoids protecting staff actions from the public, which Option B would need. Simulated customer agreed.
+- **Who counts as "the coordinator" in the app:** the coordinator is a job, not a separate permission. All three staff demo profiles (Avery Brooks, shop coordinator; Jordan Lee, front desk; Sam Patel, mechanic) can enter, review, accept, decline and complete inquiries. The role is only a label, and the activity log uses the person's name. So a reviewer signed in as front desk can do every coordinator task in these stories. (Added after classmate review, [issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3).)
 
 ### User stories (4)
 
