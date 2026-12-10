@@ -57,26 +57,45 @@ The goal is to replace scattered paper notes with one organized system.
 
 ## How to Run the Application
 
-### 1. Clone or download the project
+These steps are for someone running Bench & Bolt for the first time. You need Python 3.10 or newer and Git.
 
-Open Terminal and navigate to the project folder.
+### 1. Get the code
 
-### 2. Create a virtual environment
+```bash
+git clone https://github.com/SaroshAboobakker/repair-shop-studio.git
+cd repair-shop-studio
+```
+
+No Git? On GitHub, click **Code → Download ZIP**, unzip it, and open Terminal in that folder.
+
+### 2. Create and activate a virtual environment
+
+macOS / Linux:
 
 ```bash
 python3 -m venv venv
-```
-
-### 3. Activate the virtual environment
-
-```bash
 source venv/bin/activate
 ```
 
-### 4. Install the required packages
+Windows (PowerShell):
+
+```powershell
+python -m venv venv
+venv\Scripts\Activate.ps1
+```
+
+### 3. Install the required packages
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+### 4. Create the staff profiles
+
+There is no sign-up page. Create the three staff profiles from the terminal (run it once; running it again resets the passwords below):
+
+```bash
+python seed_staff.py
 ```
 
 ### 5. Start the application
@@ -85,21 +104,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-### 6. Open the website
-
-Visit:
-
-http://127.0.0.1:5000
-
-### 7. Create the staff profiles (first run only)
-
-There is no sign-up page. Create the three staff profiles from the terminal:
-
-```bash
-python seed_staff.py
-```
-
-Then sign in at http://127.0.0.1:5000 with any of these **demo** profiles:
+Open http://127.0.0.1:5000 and sign in with any of these **demo** profiles:
 
 | Profile | Role | Username | Password |
 |---|---|---|---|
@@ -109,11 +114,30 @@ Then sign in at http://127.0.0.1:5000 with any of these **demo** profiles:
 
 These passwords are public on purpose so classmates and the instructor can try this class prototype. All data is fictional. The database stores only a hash of each password. A real shop would give each person their own private password.
 
-All three profiles can do the same things; the role is shown in the sidebar. Running `python seed_staff.py` again resets all three back to these passwords.
+All three profiles can do the same things; the role is shown in the sidebar. Stop the app with **Ctrl+C**. Saved inquiries are kept in `instance/bench_bolt.db`, so they are still there when you start it again.
+
+### 6. Try it: one task for a new person
+
+You work at the Bench & Bolt front desk. A rider brings in a city bike whose rear brake squeaks.
+
+1. Sign in as `jordan.desk`, enter the repair inquiry, and find it in the queue.
+2. Try to save an inquiry with no problem description. It should be refused.
+3. Accept the brake inquiry, then mark it completed. The activity log shows who did each step.
+4. Try to complete a different inquiry that is still Pending review. The app only offers Accept or Decline.
+5. Stop the app with Ctrl+C, start it again, and check that the brake inquiry is still Completed.
+
+### Troubleshooting
+
+- **`python3: command not found`** (Windows): use `python` instead of `python3`.
+- **Port 5000 already in use** (some Macs use it for AirPlay Receiver): turn off AirPlay Receiver in System Settings, or run `flask --app app run --port 5001` and open http://127.0.0.1:5001.
+- **"No staff profiles exist yet"** on the sign-in page: run `python seed_staff.py` in the project folder.
+- **Start over with an empty shop:** stop the app, delete `instance/bench_bolt.db`, then run `python seed_staff.py` again.
 
 ## Running the Tests
 
-With the virtual environment activated, run:
+[![Tests](https://github.com/SaroshAboobakker/repair-shop-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/SaroshAboobakker/repair-shop-studio/actions/workflows/tests.yml)
+
+GitHub Actions runs the whole suite on every push to `main` and on every pull request (`.github/workflows/tests.yml`). To run it yourself, with the virtual environment activated:
 
 ```bash
 python -m pytest -v
