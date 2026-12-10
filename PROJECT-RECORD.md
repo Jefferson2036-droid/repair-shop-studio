@@ -144,8 +144,8 @@ This is a two-person group project. Each team member has assigned responsibiliti
 
 | Team member | Built | Reviews | Status |
 |---|---|---|---|
-| Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Jefferson's pull requests: runs the tests and the setup steps, traces a request on the new screens | Main application work implemented; review of Jefferson's work pending |
-| Jefferson Rodas | Review 1 team plan; service desk dashboard with staff sign-in, three staff profiles and activity log (PR #2, built; waiting for Sarosh's review); GitHub Actions workflow for pytest; new-user setup instructions; written decision on the Needs Follow-up change request | Sarosh's application: runs the test suite, traces a request through Pending review → Accepted → Completed, tries a rejected change, restarts the app | In progress |
+| Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Jefferson's pull requests: runs the tests and the setup steps, traces a request on the new screens | Built. Reviewed and approved Jefferson's dashboard ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2)); reviews of PRs #4–#6 pending |
+| Jefferson Rodas | Review 1 team plan ([PR #1](https://github.com/SaroshAboobakker/repair-shop-studio/pull/1)); service desk dashboard with staff sign-in, three staff profiles and activity log ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2)); fix from the classmate review ([PR #4](https://github.com/SaroshAboobakker/repair-shop-studio/pull/4)); GitHub Actions test run and new-user setup steps ([PR #5](https://github.com/SaroshAboobakker/repair-shop-studio/pull/5)); decision on the Needs Follow-up change request (Section 11) | Sarosh's application: runs the test suite, traces a request through Pending review → Accepted → Completed, tries a rejected change, restarts the app | Dashboard merged after Sarosh's review. Review of Sarosh's workflow done (Section 12). PRs #4 and #5 waiting for Sarosh's review |
 
 See **Review 1 — Plan** for how each part is checked.
 
@@ -181,9 +181,9 @@ I reviewed the generated code, ran the application, and executed the tests. AI a
 * Inquiry information remained saved after manually restarting the application, as recorded in the earlier project checks.
 * The automated test suite was freshly run and all 14 tests passed.
 
-**Latest automated test result:**
+**Latest automated test result (Dec 9, fresh clone of `main` at `7f97f5d`):**
 
-14 passed in 0.11 seconds.
+35 passed in 5.5 seconds. (14 of these are Sarosh's original tests; 21 were added with the dashboard and staff sign-in.)
 
 The test output can be reproduced from the project folder with:
 
@@ -228,21 +228,50 @@ Known limit: the demo passwords are public, which is fine for fictional class da
 
 ## 11. Customer Change Request: Needs Follow-up
 
-Jefferson is responsible for the proposed Needs Follow-up flag and its related tests.
+**Simulated customer's request** (from `customer-kit/scenarios/repair-shop.md`, AI role-play, not a real client): "Could I mark a pending inquiry **Needs follow-up**, so I can find the questions I still need to ask?" A yes/no flag, not another status: off by default, set or cleared only while Pending review, read-only after that, survives a restart, and the same in the list and the detail view.
 
-**Status: In progress; not yet implemented or tested.**
+**Our estimate of the effect** (written by Jefferson, checked by Sarosh in the pull request):
 
-The flag is intended to help staff identify inquiries that need another follow-up action. Its final behavior and integration will be documented after the work is completed and reviewed.
+| Area | What would change |
+|---|---|
+| Data | A new `needs_follow_up` column on `inquiries` (default off), plus a way to add it to databases that already exist |
+| Interface | A set/clear control on the detail panel while Pending review; a read-only badge after; a marker in the queue so the coordinator can find flagged inquiries |
+| Checks | About five new tests: default off; set and clear only while Pending review; read-only after Accepted or Declined; survives a restart; list and detail agree. Status rules must not change |
+
+**Decision: deferred, with a reason.** The customer kit says the change must not be introduced during the protected finishing week, and that new scope is deferred once that week starts. Our section's finishing week began with the Dec 2 and Dec 4 build-and-rehearse classes, and demos are Dec 9 and Dec 11, so we are in it. Adding a new column, control and tests now would risk the working, tested workflow right before the demo. The kit allows deferring with a reason.
+
+**Not done:** the flag is not built and not tested. It is the first item in the backlog below.
+
+**Backlog**
+
+1. Needs Follow-up flag (as estimated above).
+2. Limit repeated wrong passwords on sign-in.
+3. Private passwords per person instead of public demo passwords.
 
 ## 12. Peer Review and Quality Improvement
 
-**Status: Pending.**
+**Status: Team reviews done for the merged work; classmate retry pending.**
 
-The planned team review has not yet been completed:
-
-* Jefferson still needs to test Sarosh's application, run the test suite, and trace a request through Pending review → Accepted → Completed.
-* Sarosh still needs to review and merge Jefferson's pull requests after checking the changes.
+* **Sarosh reviewed Jefferson's dashboard** ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2), approved Dec 9): all 35 tests passed; signed in as Jordan Lee, created a city-bike inquiry, saw it as Pending review, accepted and completed it, and saw the activity log name Jordan Lee; a blank problem description was rejected; after restarting the app the completed inquiry was still saved.
+* **Jefferson reviewed Sarosh's workflow** (Dec 9, fresh clone of `main` at `7f97f5d`; see below).
+* **Sarosh's reviews of PR #4 and PR #5:** not done yet.
 * A non-team classmate review has started: see **Classmate review: issue #3** below.
+
+### Jefferson's review of Sarosh's workflow
+
+Run on Dec 9 against a fresh clone of `main`, with an automated browser script (Playwright driving Chrome) that clicks through the app like a person would, then by restarting the app process.
+
+| Check | Result |
+|---|---|
+| `python -m pytest -v` | 35 passed |
+| Opening the app without signing in | Sent to the sign-in page |
+| Sign in as `jordan.desk`, create a city-bike inquiry ("Rear brake squeaks when stopping") | Saved as Pending review with a BB- reference; shown in the Pending review queue |
+| Save an inquiry with a blank problem | Refused with "Problem description is required."; inquiry count stayed at 1 |
+| Send Pending review → Completed directly (a request the page never offers) | Refused; status stayed Pending review |
+| Accept, then mark completed | Accepted, then Completed; activity log: Created, Accepted, Completed, each by Jordan Lee |
+| Stop the app process and start it again | Same inquiry still shown as Completed |
+
+**Finding:** none that needed a change. The status rules held when the request skipped a step, which is the case the page never shows a button for.
 
 The planned outside review process is:
 
@@ -332,76 +361,72 @@ AI was used to review this plan against the customer kit and to draft this secti
 
 ## Review 2 — First Working Slice
 
-The first working slice includes the basic repair inquiry workflow.
+**Goal:** a valid customer request is saved and appears in the coordinator's queue; an invalid one is refused; it survives a restart.
 
-**Verified through automated tests:**
+| What | Evidence |
+|---|---|
+| Enter a valid request and find it in the queue | Jefferson's review (Section 12); Mo's classmate review ([issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3)); `test_valid_inquiry_can_be_submitted` |
+| Invalid entry refused, nothing saved | Blank problem refused in both reviews; `test_invalid_inquiry_is_not_saved`, `test_reject_blank_description` and the other validation tests |
+| Still there after restart | Jefferson restarted the app process; Sarosh restarted the app in his PR #2 review; `test_inquiry_survives_database_reconnection` |
+| Who built / who checked | Intake, queue and storage built by Sarosh, checked by Jefferson. Dashboard screens built by Jefferson, checked by Sarosh (PR #2) |
+| Design pattern | **Repository pattern** (Section 6): routes call `InquiryService`, which calls `InquiryRepository`, the only code that talks to SQLite. The new `StaffRepository` follows the same pattern, so sign-in did not add SQL to the routes |
+| Real classmate tried the task | Mo (moo29-sketch), [issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3) |
 
-* The home page loads.
-* A valid inquiry can be submitted.
-* Invalid inquiry information is rejected and not saved.
-* Service validation checks reject blank descriptions, unsupported bike types, descriptions over 240 characters, and preferred days over 40 characters.
-* The database reconnection test confirms that an inquiry remains available after reconnecting to the database.
+**Tests:** 35 passed (Dec 9).
 
-The earlier manual project checks also recorded successful inquiry creation and saved information after restarting the application.
-
-**Test evidence:** `tests/test_app.py` and `tests/test_services.py`.
-
-**Remaining work:** Jefferson's independent review and the Needs Follow-up change are not done yet.
+**Not done:** the classmate's own browser run (their first pass used Flask's test client; see Section 12).
 
 ## Review 3 — Integrated Build
 
-The current application includes inquiry creation, the queue, inquiry details, and status management.
+**Goal:** follow one request through the agreed steps.
 
-**Verified through automated tests:**
+1. **Stored:** created by Jordan Lee as Pending review, saved in SQLite with an inquiry reference and an activity entry.
+2. **In the queue:** shown in the repair queue and under the Pending review filter, newest first.
+3. **Status changes:** Accepted, then Completed, each recorded in the activity log with the person's name. The detail panel shows only the buttons the current status allows.
+4. **Handoff:** the queue and the detail panel show the same saved status; the panel says accepting does not book a time or take payment.
+5. **Rejected action:** a direct Pending review → Completed request is refused and nothing changes (`test_cannot_complete_pending_inquiry`, `test_website_rejects_invalid_status_change`, `test_rejected_status_change_adds_no_activity`, and Jefferson's review).
+6. **Restart:** still Completed after restarting.
 
-* Allowed status transitions are accepted.
-* An invalid status change is rejected.
-* A Pending review inquiry cannot move directly to Completed.
-* A Declined inquiry cannot change status.
-* A Completed inquiry cannot change status.
+**Customer's requested change:** Needs Follow-up flag, **deferred with a reason** (Section 11).
 
-The latest full test run completed with **14 passed in 0.11 seconds**.
+**Real peer, kept separate from the simulated customer:** Mo's review is in Section 12 and [issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3). Nothing from the simulated customer is presented as real feedback.
 
-**Team integration work:**
-
-* Jefferson's review of Sarosh's workflow is not done yet.
-* Jefferson's Needs Follow-up flag and related tests are in progress.
-* The GitHub Actions workflow and new-user setup instructions are in progress.
-* Sarosh's review of Jefferson's pull requests is not done yet.
+**Teammate checks:** Sarosh checked the dashboard (PR #2). Jefferson checked Sarosh's workflow (Section 12).
 
 ## Review 4 — Improve and Hand Off
 
-**Current test result:** 14 automated tests passed in 0.11 seconds.
+**Setup steps and one task for someone outside the team:** README, "How to Run the Application" and "Try it: one task for a new person" ([PR #5](https://github.com/SaroshAboobakker/repair-shop-studio/pull/5)).
 
-**Work completed by Sarosh:** The main Flask application, inquiry form, queue, status rules, database work, and current project documentation.
+**Real peer review loop**
 
-**Work assigned to Jefferson:** Needs Follow-up flag and tests, GitHub Actions workflow, and new-user setup instructions. This work is still in progress.
+| Step | Status |
+|---|---|
+| Classmate's issue | [Issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3): the plan calls intake a coordinator job, but the reviewer used the front-desk login |
+| Our fix | [PR #4](https://github.com/SaroshAboobakker/repair-shop-studio/pull/4): the plan now says the coordinator is a job, not a permission, and all three profiles can do every coordinator task |
+| Classmate's retry | **Not done yet.** Asked Mo on Dec 9 to reread the plan and comment on issue #3 |
 
-**Not done yet:**
+**Simulated customer check (AI role-play, labeled separately):** the four agreed stories are covered by the app and the tests. A final acceptance conversation with the simulated customer has **not** been held yet; when it is, it will ask for one city-bike inquiry from creation to Completed, a rejected attempt to complete a pending inquiry, and what survives a restart (the kit's acceptance prompt).
 
-* Jefferson's independent review and workflow walkthrough.
-* Sarosh's review of Jefferson's pull requests.
-* Completion and testing of the Needs Follow-up flag.
-* Completion and verification of the GitHub Actions workflow.
-* Final new-user setup instructions.
-* Independent review by a non-team classmate.
-* A GitHub issue based on that classmate's feedback.
-* A documented improvement and classmate retry.
-* Final simulated customer handoff and acceptance.
+**Actual tests:** 35 passing locally on Dec 9. The GitHub Actions run is added in PR #5 and will run on every push once merged.
 
-These items will be updated only after the work and reviews actually happen.
+**Who did what**
+
+| Person | Built | Checked |
+|---|---|---|
+| Sarosh | Intake, queue, status rules, SQLite repository, original 14 tests, README team section | Jefferson's dashboard and sign-in (PR #2) |
+| Jefferson | Review 1 plan, service desk dashboard, staff sign-in and profiles, activity log, 21 new tests, fix for issue #3, GitHub test run, setup steps, change-request decision | Sarosh's workflow (Section 12) |
+
+**Still needs work:** Mo's retry on issue #3; Sarosh's reviews of PRs #4, #5 and this record update; the first green GitHub Actions run; the final simulated customer acceptance; the Needs Follow-up flag (deferred).
 
 ## 13. Final Handoff
 
-**Current result:** The main repair inquiry workflow has been implemented, and the latest 14-test automated suite has passed.
+**Current result:** a working staff tool for Bench & Bolt. Staff sign in, enter repair inquiries, find them in a filterable queue, accept, decline or complete them under the agreed rules, and see who did what. Data survives a restart. 35 tests pass.
 
-**Remaining work:**
+**Implemented and checked:** the four agreed stories, staff sign-in, activity log (Sections 8, 12 and Reviews 2–4).
 
-* Complete the team's assigned work and reviews.
-* Finish the Needs Follow-up feature and related tests.
-* Complete and verify setup instructions and GitHub Actions.
-* Complete the non-team classmate review and evidence-based improvement.
-* Complete final documentation and handoff.
+**Known limits:** public demo passwords; no limit on wrong password attempts; local prototype only, not for public deployment; Needs Follow-up flag deferred.
+
+**Unfinished:** listed under Review 4, "Still needs work."
 
 The simulated customer's approval of the requirements is not the same as proof of real-world customer acceptance.
 
