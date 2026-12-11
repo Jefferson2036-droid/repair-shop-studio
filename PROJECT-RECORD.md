@@ -144,8 +144,8 @@ This is a two-person group project. Each team member has assigned responsibiliti
 
 | Team member | Built | Reviews | Status |
 |---|---|---|---|
-| Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Jefferson's pull requests: runs the tests and the setup steps, traces a request on the new screens | Built. Reviewed and approved Jefferson's dashboard ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2)); reviews of PRs #4–#6 pending |
-| Jefferson Rodas | Review 1 team plan ([PR #1](https://github.com/SaroshAboobakker/repair-shop-studio/pull/1)); service desk dashboard with staff sign-in, three staff profiles and activity log ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2)); fix from the classmate review ([PR #4](https://github.com/SaroshAboobakker/repair-shop-studio/pull/4)); GitHub Actions test run and new-user setup steps ([PR #5](https://github.com/SaroshAboobakker/repair-shop-studio/pull/5)); decision on the Needs Follow-up change request (Section 11) | Sarosh's application: runs the test suite, traces a request through Pending review → Accepted → Completed, tries a rejected change, restarts the app | Dashboard merged after Sarosh's review. Review of Sarosh's workflow done (Section 12). PRs #4 and #5 waiting for Sarosh's review |
+| Sarosh Aboobakker | Customer discovery, scope, requirements, intake form, inquiry queue, status rules, database, README, and PROJECT-RECORD.md | Jefferson's pull requests: runs the tests and the setup steps, traces a request on the new screens | Built. Reviewed and approved Jefferson's dashboard ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2)) and the issue #3 fix ([PR #4](https://github.com/SaroshAboobakker/repair-shop-studio/pull/4)); reviews of PRs #5–#6 pending |
+| Jefferson Rodas | Review 1 team plan ([PR #1](https://github.com/SaroshAboobakker/repair-shop-studio/pull/1)); service desk dashboard with staff sign-in, three staff profiles and activity log ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2)); fix from the classmate review ([PR #4](https://github.com/SaroshAboobakker/repair-shop-studio/pull/4)); GitHub Actions test run and new-user setup steps ([PR #5](https://github.com/SaroshAboobakker/repair-shop-studio/pull/5)); decision on the Needs Follow-up change request (Section 11) | Sarosh's application: runs the test suite, traces a request through Pending review → Accepted → Completed, tries a rejected change, restarts the app | Dashboard merged after Sarosh's review. Review of Sarosh's workflow done (Section 12). PR #4 merged after Sarosh's review; PR #5 waiting for Sarosh's review |
 
 See **Review 1 — Plan** for how each part is checked.
 
@@ -250,11 +250,12 @@ Known limit: the demo passwords are public, which is fine for fictional class da
 
 ## 12. Peer Review and Quality Improvement
 
-**Status: Team reviews done for the merged work; classmate retry pending.**
+**Status: Team reviews done for the merged work; classmate retry done.**
 
 * **Sarosh reviewed Jefferson's dashboard** ([PR #2](https://github.com/SaroshAboobakker/repair-shop-studio/pull/2), approved Dec 9): all 35 tests passed; signed in as Jordan Lee, created a city-bike inquiry, saw it as Pending review, accepted and completed it, and saw the activity log name Jordan Lee; a blank problem description was rejected; after restarting the app the completed inquiry was still saved.
 * **Jefferson reviewed Sarosh's workflow** (Dec 9, fresh clone of `main` at `7f97f5d`; see below).
-* **Sarosh's reviews of PR #4 and PR #5:** not done yet.
+* **Sarosh reviewed the issue #3 fix** ([PR #4](https://github.com/SaroshAboobakker/repair-shop-studio/pull/4), approved Dec 10): confirmed the plan now says all three profiles can do the coordinator tasks and the classmate review is recorded; all 35 tests passed.
+* **Sarosh's review of PR #5:** not done yet.
 * A non-team classmate review has started: see **Classmate review: issue #3** below.
 
 ### Jefferson's review of Sarosh's workflow
@@ -293,7 +294,7 @@ No peer feedback, issue, or improvement is claimed until it happens.
 - **What the reviewer confirmed worked:** signed in as front desk, created a city-bike inquiry for a squeaking rear brake and found it in the queue; a blank description was rejected and not saved; accepted and completed the inquiry; a separate Pending review inquiry offered no Complete action; the inquiry was still there after starting a fresh app on the same database file.
 - **Limits the reviewer reported:** used a ZIP copy and an existing Flask install because their environment could not reach GitHub or download packages; the walkthrough was AI-assisted with Flask's test client; no live browser test and no Ctrl+C restart.
 - **Our decision:** act. Added a sentence to the Review 1 plan saying the coordinator is a job, not a permission, and that all three profiles can do every coordinator task.
-- **Retry:** not done yet. The reviewer will reread the plan, and if possible repeat the task in a browser with a Ctrl+C restart, then comment on issue #3.
+- **Retry (Dec 11, [comment on issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3)):** the reviewer reread the updated "Customer and option" section and confirmed it is now clear that all three demo accounts have the same permissions, so the front-desk account can do the coordinator tasks. That resolves the original feedback. They also got the app running on a local server, but their browser disconnected before they could check that a request stayed in the queue after a restart, so the restart was **not** verified in this retry (it is covered by our own checks in this section).
 
 ## Review 1 — Plan
 
@@ -374,7 +375,7 @@ AI was used to review this plan against the customer kit and to draft this secti
 
 **Tests:** 35 passed (Dec 9).
 
-**Not done:** the classmate's own browser run (their first pass used Flask's test client; see Section 12).
+**Classmate's own browser run:** their first pass used Flask's test client; on the retry they started the app locally but their browser disconnected before the restart check (Section 12).
 
 ## Review 3 — Integrated Build
 
@@ -403,7 +404,7 @@ AI was used to review this plan against the customer kit and to draft this secti
 |---|---|
 | Classmate's issue | [Issue #3](https://github.com/SaroshAboobakker/repair-shop-studio/issues/3): the plan calls intake a coordinator job, but the reviewer used the front-desk login |
 | Our fix | [PR #4](https://github.com/SaroshAboobakker/repair-shop-studio/pull/4): the plan now says the coordinator is a job, not a permission, and all three profiles can do every coordinator task |
-| Classmate's retry | **Not done yet.** Asked Mo on Dec 9 to reread the plan and comment on issue #3 |
+| Classmate's retry | **Done (Dec 11).** Mo reread the plan and confirmed the permissions question is resolved. He also started the app locally; his browser disconnected before he could check the restart |
 
 **Simulated customer check (AI role-play, labeled separately):** the four agreed stories are covered by the app and the tests. A final acceptance conversation with the simulated customer has **not** been held yet; when it is, it will ask for one city-bike inquiry from creation to Completed, a rejected attempt to complete a pending inquiry, and what survives a restart (the kit's acceptance prompt).
 
@@ -416,7 +417,7 @@ AI was used to review this plan against the customer kit and to draft this secti
 | Sarosh | Intake, queue, status rules, SQLite repository, original 14 tests, README team section | Jefferson's dashboard and sign-in (PR #2) |
 | Jefferson | Review 1 plan, service desk dashboard, staff sign-in and profiles, activity log, 21 new tests, fix for issue #3, GitHub test run, setup steps, change-request decision | Sarosh's workflow (Section 12) |
 
-**Still needs work:** Mo's retry on issue #3; Sarosh's reviews of PRs #4, #5 and this record update; the first green GitHub Actions run; the final simulated customer acceptance; the Needs Follow-up flag (deferred).
+**Still needs work:** a classmate-run restart check in a browser (Mo's browser disconnected; our own restart checks passed); Sarosh's review of PR #5 and this record update; the first green GitHub Actions run; the final simulated customer acceptance; the Needs Follow-up flag (deferred).
 
 ## 13. Final Handoff
 
